@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+
+{% block content %}
+  {% set posts_section = get_section(path="posts/_index.md") %}
+  {% if posts_section.pages | length > 0 %}
+    <ul class="home-post-list">
+      {% for post in posts_section.pages %}
+        <li class="home-post-item">
+          <a class="home-post-link" href="{{ post.permalink }}">{{ post.title }}</a>
+          {% if post.date %}
+            <time class="home-post-date" datetime="{{ post.date }}">{{ post.date }}</time>
+          {% endif %}
+        </li>
+      {% endfor %}
+    </ul>
+  {% else %}
+    <p>No posts yet.</p>
+  {% endif %}
+{% endblock content %}

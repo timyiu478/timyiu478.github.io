@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="{{ lang | default(value='en') }}" data-theme="{{ config.extra.default_theme | default(value='rice-paper') }}" data-accent="{{ config.extra.accent_enabled | default(value=true) }}">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block title %}{{ config.title }}{% if config.extra.tagline %} — {{ config.extra.tagline }}{% elif config.description %} — {{ config.description }}{% endif %}{% endblock title %}</title>
+  <meta name="description" content="{% block description %}{{ config.description }}{% endblock description %}">
+  <link rel="icon" href="{{ get_url(path='favicon.ico') }}" sizes="32x32">
+  <link rel="icon" href="{{ get_url(path='favicon.svg') }}" type="image/svg+xml">
+  <link rel="icon" href="{{ get_url(path='favicon-32x32.png') }}" type="image/png" sizes="32x32">
+  <link rel="apple-touch-icon" href="{{ get_url(path='apple-touch-icon.png') }}">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif:ital,wght@0,400;0,500;0,600;1,400&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,500;0,8..60,600;1,8..60,400&display=swap">
+  <link rel="stylesheet" href="{{ get_url(path='main.css') }}">
+
+  {% if (page is defined and page.extra.math is defined and page.extra.math) or (section is defined and section.extra.math is defined and section.extra.math) or (config.extra.math is defined and config.extra.math) %}
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.21/dist/katex.min.css" crossorigin="anonymous">
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.21/dist/katex.min.js" crossorigin="anonymous"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.21/dist/contrib/auto-render.min.js" crossorigin="anonymous"
+      onload="renderMathInElement(document.body, {
+        delimiters: [
+          {left: '$$', right: '$$', display: true},
+          {left: '$', right: '$', display: false},
+          {left: '\\(', right: '\\)', display: false},
+          {left: '\\[', right: '\\]', display: true}
+        ]
+      });"></script>
+  {% endif %}
+
+  <script>
+    (function () {
+      const storageKey = "ink-pine-theme";
+      const saved = localStorage.getItem(storageKey);
+      const defaultTheme = document.documentElement.getAttribute("data-theme") || "rice-paper";
+      const activeTheme = saved || defaultTheme;
+      document.documentElement.setAttribute("data-theme", activeTheme);
+    })();
+  </script>
+
+  {% block extra_head %}{% endblock extra_head %}
+</head>
+<body>
+  <div
+    id="ink-backdrop"
+    class="ink-backdrop"
+    aria-hidden="true"
+    style="--backdrop-opacity-day: {{ config.extra.backdrop_opacity_day | default(value=0.42) }}; --backdrop-opacity-night: {{ config.extra.backdrop_opacity_night | default(value=0.38) }};"
+    data-interval-seconds="{{ config.extra.backdrop_interval_seconds | default(value=30) }}"
+    data-transition-ms="{{ config.extra.backdrop_transition_ms | default(value=2600) }}"
+    data-bird-look-ms="{{ config.extra.bird_look_duration_ms | default(value=3200) }}"
+    data-rice-frames="{{ get_url(path='img/backdrop/rice-01.webp') }}|{{ get_url(path='img/backdrop/rice-02.webp') }}|{{ get_url(path='img/backdrop/rice-03.webp') }}|{{ get_url(path='img/backdrop/rice-04.webp') }}"
+    data-ink-frames="{{ get_url(path='img/backdrop/ink-01.webp') }}|{{ get_url(path='img/backdrop/ink-02.webp') }}|{{ get_url(path='img/backdrop/ink-03.webp') }}|{{ get_url(path='img/backdrop/ink-04.webp') }}"
+    data-rice-bird-upper="{{ get_url(path='img/backdrop/rice-bird-upper-look.webp') }}"
+    data-rice-bird-lower="{{ get_url(path='img/backdrop/rice-bird-lower-look.webp') }}"
+    data-ink-bird-upper="{{ get_url(path='img/backdrop/ink-bird-upper-look.webp') }}"
+    data-ink-bird-lower="{{ get_url(path='img/backdrop/ink-bird-lower-look.webp') }}"
+  >
+    <div class="ink-backdrop__stage">
+      <div class="ink-backdrop__layer is-visible" data-layer="0"></div>
+      <div class="ink-backdrop__layer" data-layer="1"></div>
+      <div class="ink-backdrop__bird" data-bird="upper"></div>
+      <div class="ink-backdrop__bird" data-bird="lower"></div>
+    </div>
+    <div class="ink-backdrop__veil"></div>
+  </div>
+  <script>
+    (function () {
+      var root = document.getElementById("ink-backdrop");
+      if (!root) return;
+      var theme = document.documentElement.getAttribute("data-theme") || "rice-paper";
+      var key = theme === "ink-wash" ? "inkFrames" : "riceFrames";
+      var first = (root.dataset[key] || "").split("|")[0];
+      var layer = root.querySelector('[data-layer="0"]');
+      if (first && layer) {
+        layer.style.backgroundImage = 'url("' + first + '")';
+      }
+    })();
+  </script>
+
+  <div class="site-shell">
+    <header class="site-header" role="banner">
+      <div class="header-inner">
+        <div class="brand-block">
+          <a class="site-title" href="{{ get_url(path='/') }}">{{ config.title }}</a>
+          {% if config.extra.tagline and current_path is defined and current_path == "/" %}
+            <p class="site-tagline">{{ config.extra.tagline }}</p>
+          {% endif %}
+        </div>
+
+        <div class="header-actions">
+          <nav class="site-nav" aria-label="Primary navigation">
+            <ul class="nav-list">
+              {% for item in config.extra.nav | default(value=[]) %}
+                {% if item.enabled | default(value=true) %}
+                  <li class="nav-item">
+                    <a class="nav-link{% if current_path is defined and item.url != '/' and current_path is starting_with(pat=item.url) %} is-active{% endif %}" href="{{ get_url(path=item.url) }}">
+                      {{ item.name }}
+                    </a>
+                  </li>
+                {% endif %}
+              {% endfor %}
+            </ul>
+          </nav>
+
+          <span class="header-divider" aria-hidden="true"></span>
+
+          <div class="header-controls" id="theme-toggle-mount">
+            <button type="button" class="control-btn" id="theme-toggle" aria-label="Toggle day and night palette" title="Toggle Rice Paper / Ink Wash">
+              <svg class="theme-icon" viewBox="0 0 16 16" width="13" height="13" aria-hidden="true">
+                <circle cx="8" cy="8" r="6.25" fill="none" stroke="currentColor" stroke-width="1.3"/>
+                <path d="M8 1.75A6.25 6.25 0 0 1 8 14.25Z" fill="currentColor"/>
+              </svg>
+              <span class="control-label" id="theme-label">Ink Wash</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <main class="site-main" id="main-content" role="main">
+      <article class="reading-column">
+        {% block content %}{% endblock content %}
+      </article>
+    </main>
+  </div>
+
+  <script defer src="{{ get_url(path='js/backdrop.js') }}"></script>
+  {% block extra_js %}{% endblock extra_js %}
+</body>
+</html>

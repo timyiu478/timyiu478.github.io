@@ -1,0 +1,55 @@
+# The URL the site will be built for
+base_url = "https://timyiu478.github.io"
+title = "Tim Yiu"
+description = ""
+default_language = "en"
+
+# Compile Sass into static/
+compile_sass = true
+
+# RSS feed disabled for now; set generate_feeds = true and enable below when ready
+generate_feeds = false
+
+# Build taxonomy pages for tags
+taxonomies = [
+  { name = "tags", feed = false },
+]
+
+[extra]
+author = "Tim Yiu"
+tagline = ""
+golden_ratio = 1.618
+
+# Default theme mode: "rice-paper" (day) or "ink-wash" (night)
+default_theme = "rice-paper"
+
+# Subtle traditional accent toggle (vermilion seal mark)
+accent_enabled = true
+
+# Background ink-wash slideshow timing & transparency (0.0 to 1.0)
+backdrop_interval_seconds = 30
+backdrop_transition_ms = 2600
+backdrop_opacity_day = 0.42
+backdrop_opacity_night = 0.38
+bird_look_duration_ms = 3200
+
+# Add or remove sections by toggling `enabled` or adding a new [[extra.nav]] entry
+[[extra.nav]]
+name = "Posts"
+url = "/posts/"
+enabled = true
+
+[[extra.nav]]
+name = "Tags"
+url = "/tags/"
+enabled = true
+
+[[extra.nav]]
+name = "About"
+url = "/about/"
+enabled = true
+
+[[extra.nav]]
+name = "RSS"
+url = "/atom.xml"
+enabled = false

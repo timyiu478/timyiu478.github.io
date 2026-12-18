@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+
+{% block title %}{{ section.title }} — {{ config.title }}{% endblock title %}
+
+{% block content %}
+  <h1>{{ section.title }}</h1>
+
+  {% if section.content %}
+    <div class="section-intro">
+      {{ section.content | safe }}
+    </div>
+  {% endif %}
+
+  {% if section.pages | length > 0 %}
+    <ul class="entry-list">
+      {% for page in section.pages %}
+        <li class="entry-item">
+          <a class="entry-link" href="{{ page.permalink }}">{{ page.title }}</a>
+          <div class="entry-meta">
+            {% if page.date %}
+              <time class="entry-date" datetime="{{ page.date }}">{{ page.date }}</time>
+            {% endif %}
+            {% if page.taxonomies is defined and page.taxonomies.tags is defined and page.taxonomies.tags %}
+              {% if page.date %}<span class="sep" aria-hidden="true">·</span>{% endif %}
+              <span class="meta-tags">
+                {% for tag in page.taxonomies.tags %}
+                  <a class="meta-tag" href="{{ get_taxonomy_url(kind='tags', term=tag) }}">#{{ tag }}</a>
+                {% endfor %}
+              </span>
+            {% endif %}
+          </div>
+        </li>
+      {% endfor %}
+    </ul>
+  {% endif %}
+{% endblock content %}

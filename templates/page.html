@@ -1,0 +1,79 @@
+{% extends "base.html" %}
+
+{% block title %}
+  {%- if page is defined -%}{{ page.title }} — {{ config.title }}
+  {%- elif section is defined -%}{{ section.title }} — {{ config.title }}
+  {%- else -%}{{ config.title }}
+  {%- endif -%}
+{% endblock title %}
+
+{% block description %}
+  {%- if page is defined -%}
+    {%- if page.description -%}{{ page.description }}
+    {%- elif page.summary -%}{{ page.summary | striptags }}
+    {%- else -%}{{ config.description }}
+    {%- endif -%}
+  {%- elif section is defined -%}
+    {%- if section.description -%}{{ section.description | striptags }}
+    {%- else -%}{{ config.description }}
+    {%- endif -%}
+  {%- else -%}
+    {{ config.description }}
+  {%- endif -%}
+{% endblock description %}
+
+{% block content %}
+  {% if page is defined %}
+    <header class="page-header">
+      <h1>{{ page.title }}</h1>
+      <div class="page-meta">
+        {% if page.date %}
+          <time datetime="{{ page.date }}">{{ page.date }}</time>
+        {% endif %}
+        {% if page.reading_time %}
+          <span class="sep" aria-hidden="true">·</span>
+          <span>{{ page.reading_time }} min read</span>
+        {% endif %}
+        {% if page.taxonomies is defined and page.taxonomies.tags is defined and page.taxonomies.tags %}
+          <span class="sep" aria-hidden="true">·</span>
+          <span class="meta-tags">
+            {% for tag in page.taxonomies.tags %}
+              <a class="meta-tag" href="{{ get_taxonomy_url(kind='tags', term=tag) }}">#{{ tag }}</a>
+            {% endfor %}
+          </span>
+        {% endif %}
+      </div>
+    </header>
+
+    <div class="page-body">
+      {{ page.content | safe }}
+    </div>
+
+    {% if page.extra.related is defined and page.extra.related | length > 0 %}
+      <aside class="related-posts" aria-label="Related posts">
+        <h2>Related Posts</h2>
+        <ul class="related-list">
+          {% for rel_path in page.extra.related %}
+            {% set rel_page = get_page(path=rel_path) %}
+            {% if rel_page %}
+              <li>
+                <a href="{{ rel_page.permalink }}">{{ rel_page.title }}</a>
+                {% if rel_page.date %}
+                  <span class="home-post-date"> — {{ rel_page.date }}</span>
+                {% endif %}
+              </li>
+            {% endif %}
+          {% endfor %}
+        </ul>
+      </aside>
+    {% endif %}
+  {% elif section is defined %}
+    <header class="page-header">
+      <h1>{{ section.title }}</h1>
+    </header>
+
+    <div class="page-body">
+      {{ section.content | safe }}
+    </div>
+  {% endif %}
+{% endblock content %}
